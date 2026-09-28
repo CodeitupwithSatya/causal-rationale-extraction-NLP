@@ -28,18 +28,6 @@ honest number for "how predictive are conversational dynamics ALONE" - if
 this is only ~0.55-0.6, that's a real and reportable finding: it means
 retrieval/LLM-read evidence is doing most of the causal work, and structured
 features are a supporting signal, not the whole story.
-
-Usage:
-    pip install scikit-learn shap
-
-    python pattern_mining.py --features features.jsonl --event escalation
-
-    # Topic-scoped analysis (e.g. matches an intent value from your dataset)
-    python pattern_mining.py --features features.jsonl --event escalation \
-        --intent-filter "Delay Management"
-
-    # All three events at once
-    python pattern_mining.py --features features.jsonl --event all
 """
 
 import argparse
@@ -150,16 +138,43 @@ def run_random_forest_shap(X: np.ndarray, y: np.ndarray, shap_sample_size: int =
     return results, auc_scores
 
 
-def analyze_event(rows: list[dict], event: str):
+def build_summary_text(event: str, n: int, positive_rate: float, lr_results, lr_auc,
+                        rf_results, rf_auc, agreement: set) -> str:
+    """A ready-to-insert paragraph combining both methods' findings, meant to
+    be dropped directly into the RAG prompt as the corpus-level statistical
+    evidence alongside per-call retrieved spans."""
+    lr_top3 = ", ".join(
+        f"{name} ({'higher' if coef > 0 else 'lower'} -> higher odds)"
+        for name, coef, _ in lr_results[:3]
+    )
+    rf_top3 = ", ".join(name for name, _ in rf_results[:3])
+    agreement_text = (
+        f"Both methods agree on: {', '.join(sorted(agreement))}."
+        if agreement
+        else "The two methods did not agree on top features - the pattern may be weak or non-linear."
+    )
+    return (
+        f"Across {n} calls ({positive_rate:.1%} positive rate for {event}), "
+        f"logistic regression (5-fold CV AUC={lr_auc.mean():.3f}) found the strongest "
+        f"linear associations were: {lr_top3}. Random Forest + SHAP (AUC={rf_auc.mean():.3f}) "
+        f"ranked these features highest: {rf_top3}. {agreement_text} "
+        f"Note: these are statistical correlations across a sample of calls, not proof of "
+        f"a universal causal mechanism for this event."
+    )
+
+
+def analyze_event(rows: list[dict], event: str) -> dict:
     X, y = build_matrix(rows, event)
-    positive_rate = y.mean()
+    n = len(y)
+    positive_rate = float(y.mean())
     print(f"\n{'='*60}")
-    print(f"EVENT: {event}  (n={len(y)}, positive rate={positive_rate:.1%})")
+    print(f"EVENT: {event}  (n={n}, positive rate={positive_rate:.1%})")
     print(f"{'='*60}")
 
     if y.sum() < 10 or (len(y) - y.sum()) < 10:
         print("Too few positive/negative examples in this subset to model reliably. Skipping.")
-        return
+        return {"skipped": True, "reason": "insufficient positive/negative examples", "n": n,
+                "positive_rate": positive_rate}
 
     lr_results, lr_auc = run_logistic_regression(X, y)
     rf_results, rf_auc = run_random_forest_shap(X, y)
@@ -183,19 +198,54 @@ def analyze_event(rows: list[dict], event: str):
         print("  -> Low agreement: the pattern here is likely non-linear/interaction-driven, "
               "or the signal is weak. Report both sets rather than picking one.")
 
+    summary_text = build_summary_text(event, n, positive_rate, lr_results, lr_auc,
+                                       rf_results, rf_auc, agreement)
+
+    return {
+        "skipped": False,
+        "n": n,
+        "positive_rate": positive_rate,
+        "lr_auc_mean": float(lr_auc.mean()),
+        "lr_auc_std": float(lr_auc.std()),
+        "rf_auc_mean": float(rf_auc.mean()),
+        "rf_auc_std": float(rf_auc.std()),
+        "lr_top_features": [
+            {"feature": name, "coef": coef, "odds_ratio": odds_ratio}
+            for name, coef, odds_ratio in lr_results
+        ],
+        "rf_top_features": [
+            {"feature": name, "importance": importance} for name, importance in rf_results
+        ],
+        "agreement_features": sorted(agreement),
+        "summary_text": summary_text,
+    }
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--features", required=True)
     parser.add_argument("--event", required=True, choices=EVENTS + ["all"])
     parser.add_argument("--intent-filter", default=None, help="Restrict to one intent category")
+    parser.add_argument("--output", default=None,
+                         help="Optional path to write results as JSON (for rag_query.py to load "
+                              "as the global statistical evidence layer)")
     args = parser.parse_args()
 
     rows = load_features(args.features, args.intent_filter)
     events_to_run = EVENTS if args.event == "all" else [args.event]
 
+    all_results = {}
     for event in events_to_run:
-        analyze_event(rows, event)
+        all_results[event] = analyze_event(rows, event)
+
+    if args.output:
+        output_payload = {
+            "intent_filter": args.intent_filter,
+            "total_rows_analyzed": len(rows),
+            "events": all_results,
+        }
+        Path(args.output).write_text(json.dumps(output_payload, indent=2), encoding="utf-8")
+        print(f"\nResults written to {args.output}")
 
 
 if __name__ == "__main__":

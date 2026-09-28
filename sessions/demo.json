@@ -1,0 +1,137 @@
+{
+  "turns": [
+    {
+      "query": "Why are customers escalating over room cleanliness?",
+      "standalone_query": "Why are customers escalating over room cleanliness?",
+      "event": "escalation",
+      "intent": null,
+      "answer": {
+        "answer": "Customers escalate over room cleanliness because they perceive the lack of proper cleaning as a fundamental breach of expectations, expressing strong negative sentiment and feeling the issue is overlooked. The calls show customers speaking at length about the problem, while agents often respond with brief statements and limited apologies, which statistical patterns link to higher escalation odds.",
+        "contributing_factors": [
+          {
+            "factor": "Negative sentiment about cleanliness",
+            "explanation": "Customers voice strong frustration and disappointment that the room was not cleaned to standard, driving them to seek escalation.",
+            "supporting_transcript_ids": [
+              "c55cfced-13bc-4285-9231-53a0a27f6ea4",
+              "124dae36-062b-4df6-b379-9afac8c08ddc",
+              "94a60f73-1ae7-4206-a705-5650c38826b5"
+            ],
+            "statistical_support": "sentiment_mean and sentiment_min were among the top predictors of escalation in the Random Forest SHAP analysis."
+          },
+          {
+            "factor": "High customer talk time",
+            "explanation": "Customers use multiple turns to detail the cleanliness issue, indicating heightened dissatisfaction that correlates with escalations.",
+            "supporting_transcript_ids": [
+              "94a60f73-1ae7-4206-a705-5650c38826b5",
+              "b9670415-0c33-424f-9384-7b0faf4d7b91"
+            ],
+            "statistical_support": "Higher num_customer_turns was linearly associated with higher odds of escalation in the logistic regression model."
+          },
+          {
+            "factor": "Low agent engagement/apology",
+            "explanation": "Agents give short replies and limited apologies, which statistical evidence ties to increased escalation likelihood.",
+            "supporting_transcript_ids": [
+              "124dae36-062b-4df6-b379-9afac8c08ddc",
+              "c55cfced-13bc-4285-9231-53a0a27f6ea4"
+            ],
+            "statistical_support": "Lower avg_agent_turn_len_words and lower num_agent_turns, as well as fewer agent_apology_count, were top features linked to escalations."
+          }
+        ],
+        "evidence": [
+          {
+            "transcript_id": "c55cfced-13bc-4285-9231-53a0a27f6ea4",
+            "turn_range": "6-9",
+            "relevance": "Customer explicitly calls the cleanliness unacceptable and feels ignored, prompting escalation."
+          },
+          {
+            "transcript_id": "94a60f73-1ae7-4206-a705-5650c38826b5",
+            "turn_range": "20-23",
+            "relevance": "Customer stresses high expectations and the need for thorough escalation due to cleanliness."
+          },
+          {
+            "transcript_id": "124dae36-062b-4df6-b379-9afac8c08ddc",
+            "turn_range": "14-17",
+            "relevance": "Agent offers a brief apology while customer emphasizes the core issue of cleanliness."
+          }
+        ],
+        "confidence": "medium",
+        "caveat": "The identified factors are correlated with escalations in the sample data and do not prove they cause escalations universally."
+      },
+      "evidence_transcript_ids": [
+        "94a60f73-1ae7-4206-a705-5650c38826b5",
+        "b9670415-0c33-424f-9384-7b0faf4d7b91",
+        "c55cfced-13bc-4285-9231-53a0a27f6ea4",
+        "124dae36-062b-4df6-b379-9afac8c08ddc"
+      ]
+    },
+    {
+      "query": "What exact words do customers use when complaining about this?",
+      "standalone_query": "What exact words do customers use when complaining about room cleanliness?",
+      "event": "escalation",
+      "intent": null,
+      "answer": {
+        "answer": "Customers repeatedly describe the room\u2019s condition with phrases such as \u201cthe cleanliness \u2026 is just unacceptable,\u201d \u201ccleanliness shouldn\u2019t be an afterthought,\u201d \u201cstains on the linens,\u201d \u201cthe bathroom was dirty,\u201d \u201ccrumbs on the floor,\u201d \u201cdirty towels,\u201d and \u201cthe floor wasn\u2019t cleaned properly\u201d or \u201cfelt neglected.\u201d",
+        "contributing_factors": [
+          {
+            "factor": "Negative adjective \"unacceptable\"",
+            "explanation": "Customers use the word \u201cunacceptable\u201d to signal strong dissatisfaction with overall cleanliness.",
+            "supporting_transcript_ids": [
+              "0c4b6896-5b56-4502-83da-2bbd75862bb1",
+              "88a4de61-f4ef-4ee9-97b0-2d21cfe59f8c",
+              "e542a22d-38c6-49d0-ac8a-df1f97ca737b"
+            ],
+            "statistical_support": ""
+          },
+          {
+            "factor": "Specific cleanliness details",
+            "explanation": "Customers cite concrete issues (e.g., stains, dirty bathroom, crumbs, dirty towels) to illustrate the problem.",
+            "supporting_transcript_ids": [
+              "0c4b6896-5b56-4502-83da-2bbd75862bb1",
+              "88a4de61-f4ef-4ee9-97b0-2d21cfe59f8c",
+              "e542a22d-38c6-49d0-ac8a-df1f97ca737b"
+            ],
+            "statistical_support": ""
+          },
+          {
+            "factor": "Expectation phrasing",
+            "explanation": "Customers frame cleanliness as a basic expectation, e.g., \u201ccleanliness shouldn\u2019t be an afterthought.\u201d",
+            "supporting_transcript_ids": [
+              "b9670415-0c33-424f-9384-7b0faf4d7b91"
+            ],
+            "statistical_support": ""
+          }
+        ],
+        "evidence": [
+          {
+            "transcript_id": "b9670415-0c33-424f-9384-7b0faf4d7b91",
+            "turn_range": "26-29",
+            "relevance": "Customer says \u201ccleanliness shouldn't be an afterthought\u201d expressing expectation."
+          },
+          {
+            "transcript_id": "0c4b6896-5b56-4502-83da-2bbd75862bb1",
+            "turn_range": "2-5",
+            "relevance": "Customer uses \u201cthe cleanliness \u2026 is just unacceptable\u201d and mentions \u201cstains on the linens.\u201d"
+          },
+          {
+            "transcript_id": "88a4de61-f4ef-4ee9-97b0-2d21cfe59f8c",
+            "turn_range": "2-5",
+            "relevance": "Customer repeats \u201cthe cleanliness \u2026 was just \u2026 unacceptable\u201d and describes \u201cthe bathroom was dirty\u201d and \u201ccrumbs on the floor.\u201d"
+          },
+          {
+            "transcript_id": "e542a22d-38c6-49d0-ac8a-df1f97ca737b",
+            "turn_range": "2-5",
+            "relevance": "Customer says \u201cthe cleanliness was just \u2026 unacceptable\u201d and adds details like \u201cdirty towels,\u201d \u201cfloor wasn\u2019t cleaned properly,\u201d and \u201cfelt \u2026 neglected.\u201d"
+          }
+        ],
+        "confidence": "high",
+        "caveat": "These quoted phrases are observed in the sampled calls and show correlation with complaints, but they may not represent all customer language."
+      },
+      "evidence_transcript_ids": [
+        "b9670415-0c33-424f-9384-7b0faf4d7b91",
+        "0c4b6896-5b56-4502-83da-2bbd75862bb1",
+        "88a4de61-f4ef-4ee9-97b0-2d21cfe59f8c",
+        "e542a22d-38c6-49d0-ac8a-df1f97ca737b"
+      ]
+    }
+  ]
+}
