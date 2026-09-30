@@ -1,5 +1,5 @@
 """
-app.py - Streamlit front-end for the Causal Rationale Extraction system.
+ app.py - Streamlit front-end for the Causal Rationale Extraction system.
 
 Wires together everything built so far, reusing the SAME functions and Groq
 prompts as the CLI scripts (no duplicated logic):
